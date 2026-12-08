@@ -1,0 +1,20 @@
+# https://redhatlinux.guru/2016/06/13/shell-script-to-locate-and-check-the-version-of-all-java-binaries/
+#!/bin/bash
+###########################################################
+# Purpose:  Searches mounted filesystems for java binary
+# files and displays the location and version of the file.
+###########################################################
+ 
+echo "---------------------------------------------------------------"
+echo "Java Binary Report"
+echo "Hostname:  $(hostname)"
+echo "Date:      $(date)"
+echo "---------------------------------------------------------------"
+for fs in $(mount -v | egrep -v "nfs|oracle|tmpfs|lofs|ctfs|objfs|fd|devfs|mntfs|sharefs|odm|proc|devpts|sysfs" | awk '{print $3}'); do
+        for file in $(find ${fs} -xdev -type f -name "java"); do
+                echo "File Location:  ${file}"
+                echo "---------------------------------------------------------------"
+                ${file} -version | bash | grep version
+                echo "---------------------------------------------------------------"
+        done
+done
